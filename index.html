@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula Kids - Aventura Energètica</title>
+    <!-- Tailwind CSS por CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estils per a l'efecte 3D de les targetes */
+        .perspective-1000 { perspective: 1000px; }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .card-inner.flipped { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .card-back { transform: rotateY(180deg); }
+        
+        /* Animacions i degradats */
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .animate-gradient {
+            background-size: 200% 200%;
+            animation: gradient 5s ease infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 transition-colors duration-300 font-sans text-slate-800">
+
+    <!-- HEADER -->
+    <nav id="header" class="sticky top-0 z-50 p-4 shadow-xl border-b-4 bg-white/95 border-blue-600 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('menu')">
+                <span class="font-black text-2xl md:text-3xl uppercase italic tracking-tighter block leading-none text-blue-600">
+                    AULA <span class="text-green-500">KIDS</span>
+                </span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="navigate('menu')" class="flex items-center gap-2 px-5 py-2.5 rounded-2xl font-black text-xs uppercase transition-all bg-slate-100 text-slate-500 hover:bg-slate-200" id="btn-inici">
+                    Inici
+                </button>
+                <button onclick="toggleDarkMode()" class="p-3 rounded-2xl bg-slate-100 text-slate-500 hover:bg-slate-200" id="theme-toggle">
+                    🌙
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTAINER -->
+    <main id="app-container" class="max-w-4xl mx-auto p-4 md:p-8 min-h-[70vh]">
+        <!-- El contingut es genera dinàmicament aquí -->
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="footer" class="text-center mt-20 px-8 py-24 border-t-8 transition-colors bg-white border-slate-50">
+        <div class="max-w-5xl mx-auto flex flex-col items-center gap-10">
+            <div class="flex flex-col items-center">
+                <span class="font-black text-6xl md:text-8xl uppercase italic tracking-tighter leading-none text-blue-900" id="footer-logo">
+                    AULA <span class="text-green-500">KIDS</span>
+                </span>
+                <span class="text-base md:text-xl font-black uppercase tracking-[0.5em] mt-5 text-slate-400">
+                    Acadèmia 100% Online Asíncrona
+                </span>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-6 py-6 border-y-2 border-dashed w-full max-w-2xl border-slate-100">
+               <span class="text-sm md:text-base font-black uppercase tracking-tight flex items-center gap-2 text-slate-600">
+                 📧 aulakids513@gmail.com
+               </span>
+               <span class="text-sm md:text-base font-black opacity-30 text-slate-600">·</span>
+               <span class="text-sm md:text-base font-black uppercase tracking-tight flex items-center gap-2 text-slate-600">
+                 📱 602 026 119
+               </span>
+            </div>
+
+            <p class="text-[12px] font-black text-slate-400 uppercase tracking-[0.5em] leading-none">© 2024 Aula Kids</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DADES ---
+        const studyCards = [
+            { id: 1, ficha: 1, num: 1, emoji: "🎯", pregunta: "Què és l'energia?", resposta: "L’energia és la causa que es produïsquen canvis en la matèria.", color: "border-blue-500" },
+            { id: 2, ficha: 1, num: 2, emoji: "🎨", pregunta: "Formes d'energia", resposta: "Lluminosa, química, mecànica, nuclear, tèrmica i elèctrica.", color: "border-blue-400" },
+            { id: 3, ficha: 1, num: 3, emoji: "🏗️", pregunta: "Propietats de l'energia", resposta: "Es transfereix, s’emmagatzema, es transporta i es transforma.", color: "border-green-500" },
+            { id: 4, ficha: 1, num: 4, emoji: "🔥", pregunta: "Transformació A: Radiador", resposta: "L’energia elèctrica es transforma en energia tèrmica (calor).", color: "border-orange-400" },
+            { id: 5, ficha: 1, num: 5, emoji: "🕯️", pregunta: "Transformació B: Espelma", resposta: "L’energia química es transforma en energia lluminosa i en energia tèrmica.", color: "border-orange-400" },
+            { id: 6, ficha: 1, num: 6, emoji: "💨", pregunta: "Transformació C: Assecador", resposta: "L'energia elèctrica es transforma en energia tèrmica i mecànica (calor + moviment).", color: "border-orange-400" },
+            { id: 7, ficha: 1, num: 7, emoji: "🔦", pregunta: "Transformació D: Llanterna", resposta: "L'energia química (piles) es transforma en elèctrica i lluminosa.", color: "border-orange-400" },
+            { id: 8, ficha: 2, num: 1, emoji: "🌿", pregunta: "Tipus de fonts", resposta: "Fonts renovables i fonts no renovables.", color: "border-green-600" },
+            { id: 9, ficha: 2, num: 2, emoji: "☀️", pregunta: "Característiques Renovables", resposta: "No s’esgoten, no són contaminants i encara no són suficients.", color: "border-green-600" },
+            { id: 10, ficha: 2, num: 3, emoji: "🌍", pregunta: "Exemples de Renovables", resposta: "El sol, el vent, l’aigua, la calor interna de la Terra i la biomassa.", color: "border-green-500" },
+            { id: 11, ficha: 2, num: 4, emoji: "⛽", pregunta: "Característiques No Renovables", resposta: "S'esgoten, contaminen i són fàcils d'usar.", color: "border-gray-600" },
+            { id: 12, ficha: 2, num: 5, emoji: "🌑", pregunta: "Exemples de No Renovables", resposta: "Combustibles fòssils (carbó, petroli, gas natural) i nuclears (urani i plutoni).", color: "border-gray-500" },
+            { id: 13, ficha: 3, num: 1, emoji: "🔌", pregunta: "Energia més consumida", resposta: "L’energia elèctrica.", color: "border-orange-500" },
+            { id: 14, ficha: 3, num: 2, emoji: "🏭", pregunta: "On es produeix?", resposta: "En les centrals elèctriques.", color: "border-orange-500" },
+            { id: 15, ficha: 3, num: 3, emoji: "🏗️", pregunta: "Tipus de centrals", resposta: "Hidroelèctriques, eòliques, tèrmiques, nuclears i solars fotovoltaiques.", color: "border-orange-600" },
+            { id: 16, ficha: 3, num: 4, emoji: "🌀", pregunta: "Funcionament centrals", resposta: "Energia mecànica → Turbina → Generador (imants i bobines) → Energia elèctrica.", color: "border-orange-600" },
+            { id: 17, ficha: 3, num: 5, emoji: "📦", pregunta: "Emmagatzemament", resposta: "L’energia elèctrica no pot emmagatzemar-se; ha de repartir-se i utilitzar-se a mesura que es genera. Viatja per cables.", color: "border-blue-600" },
+            { id: 18, ficha: 3, num: 6, emoji: "🛣️", pregunta: "Fases del procés", resposta: "1. Producció (Central). 2. Transport (Cables). 3. Consum (Cases).", color: "border-blue-600" },
+            { id: 19, ficha: 4, num: 1, emoji: "📎", pregunta: "Materials elèctrics", resposta: "Conductors (metalls com el coure) i Aïllants (fusta, plàstic, goma o vidre).", color: "border-yellow-500" },
+            { id: 20, ficha: 4, num: 2, emoji: "⚙️", pregunta: "Parts d'un circuit", resposta: "Generador (pila), interruptor, cables conductors i receptor (bombeta).", color: "border-yellow-600" },
+            { id: 21, ficha: 4, num: 3, emoji: "💡", pregunta: "Efectes corrent elèctric", resposta: "Lluminós, mecànic, calorífic i químic.", color: "border-orange-400" },
+            { id: 22, ficha: 4, num: 4, emoji: "🌍", pregunta: "Problemes de l'energia", resposta: "L’esgotament dels recursos i la contaminació de l’atmosfera per diòxid de carboni (calfament global).", color: "border-red-600" },
+            { id: 23, ficha: 4, num: 5, emoji: "♻️", pregunta: "Consells sostenibles", resposta: "Aprofitar la llum del sol, triar aparells de baix consum i reduir l’ús del cotxe particular.", color: "border-green-400" }
+        ];
+
+        const examQuestions = [
+            { q: "Què és l'energia segons el llibre?", options: ["Un tipus de matèria", "La causa de canvis en la matèria", "L'absència de moviment"], correct: 1 },
+            { q: "L'assecador transforma energia elèctrica en...", options: ["Només llum", "Tèrmica i mecànica (calor + moviment)", "Química"], correct: 1 },
+            { q: "Quina característica és pròpia de les fonts NO renovables?", options: ["No contaminen", "Són fàcils d'usar", "Són suficients per sempre"], correct: 1 },
+            { q: "En un circuit, l'element que proporciona l'energia és...", options: ["El cable", "L'interruptor", "La pila o generador"], correct: 2 },
+            { q: "Quina d'estes transformacions ocorre en una llanterna?", options: ["Mecànica a química", "Química a elèctrica i lluminosa", "Elèctrica a so"], correct: 1 },
+            { q: "El generador crea electricitat gràcies a...", options: ["Ventiladors interns", "Imants i bobines", "Cremar plàstic"], correct: 1 },
+            { q: "D'on s'obté la gasolina i el gasoil?", options: ["Del sol", "Del petroli", "De la biomassa"], correct: 1 },
+            { q: "L'energia elèctrica NO es pot...", options: ["Emmagatzemar a gran escala", "Repartir per cables", "Transformar en llum"], correct: 0 },
+            { q: "La raqueta transferint energia a la pilota és una propietat de...", options: ["Emmagatzemament", "Transferència", "Creació"], correct: 1 },
+            { q: "Quin és el gas responsable del calfament global mencionat?", options: ["Oxigen", "Diòxid de carboni", "Nitrogen"], correct: 1 },
+            { q: "A quina temperatura és recomanable la calefacció?", options: ["A 30 graus", "Al voltant de 20 graus amb roba d'abric", "A 10 graus"], correct: 1 },
+            { q: "Són el sol, el vent i l'aigua fonts renovables?", options: ["Sí, perquè no s'esgoten", "No, perquè contaminen", "Sí, però s'esgoten demà"], correct: 0 }
+        ];
+
+        // --- ESTAT ---
+        let currentView = 'menu';
+        let isDark = false;
+        let activeFicha = 'all';
+        let viewedCards = new Set();
+        let lastGrade = null;
+        let examStep = 0;
+        let score = 0;
+        let examAnswered = false;
+        let examSelected = null;
+
+        // Càrrega de localStorage
+        function loadProgress() {
+            try {
+                const savedCards = localStorage.getItem('aulakids_viewedCards');
+                if (savedCards) viewedCards = new Set(JSON.parse(savedCards));
+                const savedGrade = localStorage.getItem('aulakids_lastGrade');
+                if (savedGrade) lastGrade = JSON.parse(savedGrade);
+            } catch (e) { console.warn('Error carregant dades'); }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem('aulakids_viewedCards', JSON.stringify([...viewedCards]));
+                localStorage.setItem('aulakids_lastGrade', JSON.stringify(lastGrade));
+            } catch (e) { console.warn('Error guardant dades'); }
+        }
+
+        // --- NAVEGACIÓ ---
+        function navigate(view) {
+            currentView = view;
+            render();
+            window.scrollTo(0,0);
+        }
+
+        function toggleDarkMode() {
+            isDark = !isDark;
+            const body = document.body;
+            const header = document.getElementById('header');
+            const footer = document.getElementById('footer');
+            const btnInici = document.getElementById('btn-inici');
+            const toggle = document.getElementById('theme-toggle');
+            const footerLogo = document.getElementById('footer-logo');
+
+            if (isDark) {
+                body.classList.add('bg-[#0f172a]', 'text-white');
+                body.classList.remove('bg-slate-50', 'text-slate-800');
+                header.classList.add('bg-slate-800/95', 'border-green-50');
+                header.classList.remove('bg-white/95', 'border-blue-600');
+                footer.classList.add('bg-[#0f172a]', 'border-slate-800');
+                footer.classList.remove('bg-white', 'border-slate-50');
+                btnInici.classList.add('bg-slate-700', 'text-white');
+                btnInici.classList.remove('bg-slate-100', 'text-slate-500');
+                footerLogo.classList.add('text-white');
+                footerLogo.classList.remove('text-blue-900');
+                toggle.innerText = '☀️';
+            } else {
+                body.classList.remove('bg-[#0f172a]', 'text-white');
+                body.classList.add('bg-slate-50', 'text-slate-800');
+                header.classList.remove('bg-slate-800/95', 'border-green-50');
+                header.classList.add('bg-white/95', 'border-blue-600');
+                footer.classList.remove('bg-[#0f172a]', 'border-slate-800');
+                footer.classList.add('bg-white', 'border-slate-50');
+                btnInici.classList.remove('bg-slate-700', 'text-white');
+                btnInici.classList.add('bg-slate-100', 'text-slate-500');
+                footerLogo.classList.remove('text-white');
+                footerLogo.classList.add('text-blue-900');
+                toggle.innerText = '🌙';
+            }
+            render();
+        }
+
+        // --- LÒGICA EXAMEN ---
+        function handleExamAnswer(index) {
+            if (examAnswered) return;
+            examSelected = index;
+            examAnswered = true;
+            if (index === examQuestions[examStep].correct) score++;
+            render();
+        }
+
+        function nextQuestion() {
+            if (examStep < examQuestions.length - 1) {
+                examStep++;
+                examAnswered = false;
+                examSelected = null;
+                render();
+            } else {
+                lastGrade = score;
+                saveProgress();
+                showExamResults();
+            }
+        }
+
+        function resetExam() {
+            examStep = 0;
+            score = 0;
+            examAnswered = false;
+            examSelected = null;
+            navigate('exam');
+        }
+
+        // --- RENDERITZAT ---
+        function render() {
+            const container = document.getElementById('app-container');
+            container.innerHTML = '';
+
+            if (currentView === 'menu') {
+                container.innerHTML = `
+                    <div class="text-center py-10 fade-in">
+                        <div class="mb-10">
+                            <p class="text-lg font-bold mb-4 ${isDark ? 'text-green-400' : 'text-blue-500'}">👋 Benvingut/da, alumne/a de 6è!</p>
+                            <h1 class="text-4xl md:text-6xl font-black uppercase italic tracking-tight leading-none mb-2 ${isDark ? 'text-white' : 'text-blue-900'}">
+                                ⚡ AVENTURA ENERGÈTICA
+                            </h1>
+                            <p class="text-sm font-black uppercase tracking-[0.3em] opacity-60 ${isDark ? 'text-slate-400' : 'text-slate-500'}">
+                              Tema 4 · Coneixement del Medi
+                            </p>
+                        </div>
+
+                        <div class="max-w-md mx-auto mb-12">
+                            <div class="flex justify-between items-end mb-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest ${isDark ? 'text-slate-400' : 'text-slate-500'}">Progrés d'estudi</span>
+                                <span class="text-blue-600 font-black text-xs">${viewedCards.size} / 23 flashcards</span>
+                            </div>
+                            <div class="w-full h-3 rounded-full overflow-hidden ${isDark ? 'bg-slate-800' : 'bg-slate-200'}">
+                                <div class="h-full bg-gradient-to-r from-blue-600 to-green-500 transition-all duration-1000" style="width: ${(viewedCards.size / 23) * 100}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div onclick="navigate('study')" class="p-10 rounded-[3.5rem] shadow-2xl border-b-[15px] border-blue-600 cursor-pointer hover:scale-105 transition-all ${isDark ? 'bg-slate-800' : 'bg-white'}">
+                                <div class="text-blue-600 text-5xl mb-4">📖</div>
+                                <h2 class="text-3xl font-black uppercase tracking-tight ${isDark ? 'text-white' : 'text-blue-900'}">Estudiar</h2>
+                                <p class="text-[10px] mt-2 font-black uppercase tracking-widest text-slate-400">Repassa les targetes</p>
+                            </div>
+                            <div onclick="resetExam()" class="p-10 rounded-[3.5rem] shadow-2xl border-b-[15px] border-green-500 cursor-pointer hover:scale-105 transition-all ${isDark ? 'bg-slate-800' : 'bg-white'}">
+                                <div class="text-green-500 text-5xl mb-4">🎓</div>
+                                <h2 class="text-3xl font-black uppercase tracking-tight ${isDark ? 'text-white' : 'text-green-600'}">Examen</h2>
+                                <div class="mt-2 flex flex-col gap-1">
+                                    <p class="text-[11px] font-black uppercase tracking-widest ${lastGrade >= 10 ? 'text-green-500' : 'text-slate-400'}">
+                                        Última nota: ${lastGrade !== null ? lastGrade + '/12' : '--/12'}
+                                    </p>
+                                    <p class="text-[10px] font-black uppercase tracking-widest text-orange-500">🎯 Objectiu: aconseguir 10/12</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (currentView === 'study') {
+                let cardsHtml = studyCards
+                    .filter(c => activeFicha === 'all' || c.ficha == activeFicha)
+                    .map(c => `
+                        <div class="perspective-1000 w-full h-80 mb-6" onclick="flipCard(this, ${c.id})">
+                            <div class="card-inner" id="card-${c.id}">
+                                <div class="card-front border-t-[10px] ${c.color} ${isDark ? 'bg-slate-800 text-white' : 'bg-white text-gray-800'} shadow-xl">
+                                    <div class="absolute top-6 left-6">
+                                        <span class="text-sm font-black px-4 py-1.5 rounded-xl border-2 ${isDark ? 'bg-slate-700 text-slate-300 border-slate-600' : 'bg-slate-50 text-blue-600 border-blue-100'}">${c.ficha}.${c.num}</span>
+                                    </div>
+                                    <div class="text-7xl mb-6">${c.emoji}</div>
+                                    <h3 class="text-xl md:text-2xl font-black leading-tight px-4 uppercase tracking-tighter">${c.pregunta}</h3>
+                                    <p class="absolute bottom-6 text-[10px] uppercase font-black tracking-[0.3em] italic ${isDark ? 'text-slate-500' : 'text-slate-300'}">Toca per a girar</p>
+                                </div>
+                                <div class="card-back border-t-[10px] ${c.color} ${isDark ? 'bg-[#1e293b] text-white' : 'bg-slate-50 text-gray-800'} shadow-xl">
+                                    <div class="absolute top-6 right-6">
+                                        <span class="text-orange-500 text-[10px] font-black uppercase tracking-widest bg-orange-100/50 px-3 py-1 rounded-lg">Resposta</span>
+                                    </div>
+                                    <p class="text-xl md:text-2xl font-bold leading-snug px-4">${c.resposta}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('');
+
+                container.innerHTML = `
+                    <div class="fade-in">
+                        <div class="mb-14 text-center">
+                            <h2 class="text-4xl font-black uppercase mt-2 tracking-tighter ${isDark ? 'text-white' : 'text-blue-900'}">Targetes d'Estudi</h2>
+                            <div class="flex flex-wrap justify-center gap-4 mt-10">
+                                <button onclick="setFicha('all')" class="px-10 py-4 rounded-3xl text-xs font-black uppercase transition-all shadow-xl ${activeFicha === 'all' ? 'bg-blue-600 text-white ring-8 ring-blue-100' : (isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-white text-gray-500')}">Totes</button>
+                                ${[1, 2, 3, 4].map(n => `
+                                    <button onclick="setFicha(${n})" class="px-10 py-4 rounded-3xl text-xs font-black uppercase transition-all shadow-xl ${activeFicha == n ? (n == 4 ? 'bg-orange-500 text-white ring-8 ring-orange-100' : 'bg-green-500 text-white ring-8 ring-green-100') : (isDark ? 'bg-slate-800 text-slate-300 border border-slate-700' : 'bg-white text-gray-500')}">Fitxa ${n}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
+                            ${cardsHtml}
+                        </div>
+                    </div>
+                `;
+            } else if (currentView === 'exam') {
+                const q = examQuestions[examStep];
+                container.innerHTML = `
+                    <div class="max-w-2xl mx-auto fade-in">
+                        <div class="rounded-[4rem] shadow-2xl p-10 md:p-16 border-b-[15px] border-orange-500 ${isDark ? 'bg-slate-800' : 'bg-white'}">
+                            <div class="flex justify-between items-center mb-10">
+                                <span class="text-xs font-black uppercase tracking-[0.4em] text-slate-400">Missió ${examStep + 1} / 12</span>
+                                <div class="flex items-center gap-2 px-6 py-2.5 rounded-2xl ${isDark ? 'bg-slate-700' : 'bg-orange-50'}">
+                                  <span class="text-orange-500">⚡</span>
+                                  <span class="text-sm font-black text-orange-600 uppercase italic tracking-widest">Power Up</span>
+                                </div>
+                            </div>
+                            <div class="w-full h-6 rounded-full mb-14 overflow-hidden shadow-inner ${isDark ? 'bg-slate-700' : 'bg-slate-100'}">
+                                <div class="h-full bg-gradient-to-r from-orange-500 to-yellow-400 transition-all duration-1000 rounded-full" style="width: ${((examStep + 1) / 12) * 100}%"></div>
+                            </div>
+                            <h2 class="text-3xl md:text-5xl font-black mb-14 leading-tight tracking-tighter ${isDark ? 'text-white' : 'text-blue-900'}">${q.q}</h2>
+                            <div class="space-y-5 mb-14">
+                                ${q.options.map((opt, i) => {
+                                    let style = isDark ? 'bg-slate-700 border-slate-700 text-white hover:border-blue-500' : 'bg-white border-slate-100 text-slate-700 hover:border-blue-300';
+                                    if (examAnswered) {
+                                        if (i === q.correct) style = 'bg-green-500 border-green-600 text-white shadow-lg';
+                                        else if (i === examSelected) style = 'bg-red-500 border-red-600 text-white shadow-lg';
+                                        else style = 'opacity-10 scale-95';
+                                    }
+                                    return `<button onclick="handleExamAnswer(${i})" class="w-full text-left p-8 rounded-[2.5rem] font-black border-4 transition-all text-lg ${style}">${opt}</button>`;
+                                }).join('')}
+                            </div>
+                            ${examAnswered ? `<button onclick="nextQuestion()" class="w-full bg-blue-600 text-white p-8 rounded-[2.5rem] font-black uppercase text-xl flex items-center justify-center gap-4 hover:bg-blue-700 shadow-2xl">Següent ➔</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else if (currentView === 'result') {
+                if (score >= 10) {
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto text-center zoom-in">
+                            <div class="rounded-[5rem] p-16 shadow-[0_45px_100px_-20px_rgba(0,0,0,0.4)] border-8 border-yellow-400 ${isDark ? 'bg-slate-800' : 'bg-white'} relative overflow-hidden">
+                                <div class="text-yellow-500 text-8xl mb-10 drop-shadow-2xl animate-bounce">🏆</div>
+                                <h1 class="text-6xl md:text-8xl font-black uppercase italic leading-none mb-6 ${isDark ? 'text-white' : 'text-blue-900'}">¡EXCEL·LENT!</h1>
+                                <p class="text-orange-500 font-black tracking-[0.4em] text-2xl uppercase mt-2 mb-14">ENGINYER EXPERT</p>
+                                <div class="border-4 border-dashed py-12 mb-14 rounded-[3rem] ${isDark ? 'border-slate-700 bg-slate-700/50' : 'border-slate-100 bg-slate-50'}">
+                                  <div class="text-green-500 text-5xl mb-6">🛡️</div>
+                                  <p class="text-gray-400 text-xs font-black uppercase tracking-widest mb-2 text-center">Acreditació Aula Kids</p>
+                                  <h2 class="text-4xl font-black text-blue-500 uppercase italic tracking-tighter px-6 leading-none text-center">Títol Acreditat</h2>
+                                </div>
+                                <button onclick="resetExam()" class="bg-blue-600 text-white py-6 rounded-3xl w-full font-black uppercase text-lg hover:bg-blue-700 shadow-2xl transition-all">Repetir Missió</button>
+                                <button onclick="navigate('menu')" class="font-black uppercase text-sm underline mt-8 block mx-auto ${isDark ? 'text-slate-500' : 'text-gray-400'}">Tornar al Menú</button>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <div class="max-w-xl mx-auto text-center zoom-in">
+                            <div class="rounded-[5rem] p-16 shadow-2xl border-b-[20px] border-red-500 ${isDark ? 'bg-slate-800' : 'bg-white'}">
+                                <div class="text-red-500 text-8xl mb-10">❌</div>
+                                <h2 class="text-6xl font-black uppercase italic leading-none mb-8 text-center">Torna a provar!</h2>
+                                <p class="font-bold mt-2 text-2xl leading-relaxed ${isDark ? 'text-slate-400' : 'text-gray-500'}">Has tret un ${score} de 12. <br/>Repassa les Fitxes i conquista el 10.</p>
+                                <button onclick="resetExam()" class="w-full bg-orange-500 text-white py-8 rounded-[2rem] font-black uppercase text-lg mt-14 shadow-2xl transition-all">Tornar a intentar</button>
+                                <button onclick="navigate('menu')" class="font-black uppercase text-sm underline mt-8 block mx-auto ${isDark ? 'text-slate-500' : 'text-gray-400'}">Tornar al Menú</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function flipCard(el, id) {
+            const inner = el.querySelector('.card-inner');
+            inner.classList.toggle('flipped');
+            if (inner.classList.contains('flipped')) {
+                viewedCards.add(id);
+                saveProgress();
+            }
+        }
+
+        function setFicha(f) {
+            activeFicha = f;
+            render();
+        }
+
+        function showExamResults() {
+            currentView = 'result';
+            render();
+        }
+
+        // Inicialització
+        window.onload = () => {
+            loadProgress();
+            render();
+        };
+    </script>
+</body>
+</html>
